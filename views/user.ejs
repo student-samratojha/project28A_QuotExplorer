@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dashboard | QUOTExplorer</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+      @keyframes float {
+        0% { transform: translateY(0px); }
+        50% { transform: translateY(-10px); }
+        100% { transform: translateY(0px); }
+      }
+      .animate-float { animation: float 3s ease-in-out infinite; }
+      .glass {
+        background: rgba(255, 255, 255, 0.03);
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, 0.05);
+      }
+      .glow:hover {
+        box-shadow: 0 0 20px rgba(59, 130, 246, 0.3);
+        border-color: rgba(59, 130, 246, 0.5);
+      }
+    </style>
+</head>
+<body class="bg-black text-gray-100 font-sans leading-normal tracking-normal min-h-screen">
+    <!-- Futuristic Navbar -->
+    <nav class="flex items-center justify-between flex-wrap bg-black/50 p-6 border-b border-gray-800 sticky top-0 z-50 backdrop-blur-md">
+        <div class="flex items-center flex-shrink-0 mr-6">
+            <span class="font-black text-2xl tracking-tighter text-transparent bg-clip-text bg-gradient-to-r from-blue-500 to-purple-600">USER.Portal</span>
+        </div>
+        <div class="flex gap-4">
+            <a href="/quotes" class="inline-block text-sm px-5 py-2.5 rounded-lg text-white font-bold hover:bg-white/10 transition-all duration-300">Explore Quotes</a>
+            <a href="/auth/logout" class="inline-block text-sm px-5 py-2.5 bg-red-600 rounded-lg text-white font-bold hover:bg-red-500 shadow-[0_0_15px_rgba(220,38,38,0.4)] transition-all duration-300">Logout</a>
+        </div>
+    </nav>
+
+    <main class="container mx-auto px-4 py-10 relative">
+        <div class="absolute top-0 left-1/2 -translate-x-1/2 w-[600px] h-[300px] bg-blue-600/10 blur-[120px] rounded-full -z-10"></div>
+
+        <!-- User Profile Header -->
+        <div class="glass rounded-2xl shadow-2xl p-8 mb-10 flex flex-col md:flex-row items-center justify-between gap-6 animate-float">
+            <div class="flex items-center gap-6">
+                <div class="h-20 w-20 rounded-full bg-gradient-to-tr from-blue-600 to-purple-600 flex items-center justify-center text-3xl font-bold text-white shadow-lg">
+                    <%= user.name.charAt(0).toUpperCase() %>
+                </div>
+                <div>
+                    <h1 class="text-3xl font-extrabold text-white">Welcome, <%= user.name %>!</h1>
+                    <p class="text-gray-400 font-medium"><%= user.email %> • <span class="text-blue-400">Standard Member</span></p>
+                </div>
+            </div>
+            <div class="flex gap-4">
+                <div class="bg-white/5 px-6 py-3 rounded-xl border border-gray-800 text-center">
+                    <p class="text-xs text-gray-500 uppercase font-bold tracking-widest mb-1">Total Saved</p>
+                    <p class="text-2xl font-black text-blue-500"><%= downloads.length %></p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Status Alerts -->
+        <div id="status" class="mb-8"></div>
+
+        <!-- My Quotes Section -->
+        <header class="flex items-center justify-between mb-8">
+            <h2 class="text-2xl font-bold text-white flex items-center gap-2">
+                <span class="h-8 w-1 bg-blue-500 rounded-full"></span>
+                My Library
+            </h2>
+            <a href="/quotes" class="text-sm font-bold text-blue-500 hover:text-blue-400 transition-colors">Find more &rarr;</a>
+        </header>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            <% if (downloads && downloads.length > 0) { %>
+                <% downloads.forEach(function(item){ %>
+                    <div class="glass rounded-xl shadow-xl hover:border-blue-500/50 transition-all duration-500 flex flex-col justify-between overflow-hidden group glow">
+                        <div class="p-8">
+                            <div class="flex justify-between items-start mb-4">
+                                <svg class="w-8 h-8 text-gray-600 group-hover:text-blue-500/30 transition-colors" fill="currentColor" viewBox="0 0 24 24"><path d="M14.017 21L14.017 18C14.017 16.8954 14.9124 16 16.017 16H19.017C19.5693 16 20.017 15.5523 20.017 15V9C20.017 8.44772 19.5693 8 19.017 8H16.017C14.9124 8 14.017 7.10457 14.017 6V5C14.017 3.34315 15.3601 2 17.017 2H21.017C22.6739 2 24.017 3.34315 24.017 5V15C24.017 18.3137 21.3307 21 18.017 21H14.017ZM0 15V5C0 3.34315 1.34315 2 3 2H7C8.65685 2 10 3.34315 10 5V6C10 7.10457 9.10457 8 8 8H5C4.44772 8 4 8.44772 4 9V15C4 15.5523 4.44772 16 5 16H8C9.10457 16 10 16.8954 10 18V21H5.98295C2.67821 21 0 18.3256 0 15Z"/></svg>
+                                <span class="text-[10px] bg-gray-700 text-gray-400 px-2 py-1 rounded uppercase tracking-tighter font-bold">Saved</span>
+                            </div>
+                            <p class="text-gray-200 italic mb-6 text-lg leading-relaxed">
+                                "<%= item.quote.quote %>"
+                            </p>
+                            <p class="text-blue-400 font-bold tracking-wide uppercase text-[10px] text-right">— <%= item.quote.author %></p>
+                        </div>
+                        
+                        <div class="bg-black/40 p-4 border-t border-gray-800 flex items-center justify-between gap-2">
+                            <div class="flex gap-2">
+                                <!-- Share Button -->
+                                <button onclick="shareQuote('<%= item.quote.quote.replace(/'/g, `\\'`) %>', '<%= item.quote.author.replace(/'/g, `\\'`) %>')" class="p-2 text-gray-400 hover:text-white hover:bg-gray-700 rounded-lg transition-all" title="Share Quote">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m.493 4.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"></path></svg>
+                                </button>
+                            </div>
+                            <!-- Delete from Downloads Form -->
+                            <form action="/quotes/download/delete/<%= item._id %>" method="POST" onsubmit="return confirm('Remove this quote from your library?');">
+                                <button type="submit" class="text-red-500 hover:bg-red-500/10 px-3 py-1.5 rounded-lg text-xs font-bold transition-all border border-red-500/20 hover:border-red-500 shadow-[0_0_10px_rgba(239,68,68,0.2)]">
+                                    Remove
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                <% }); %>
+            <% } else { %>
+                <div class="col-span-full text-center py-20 bg-white/5 rounded-2xl border-2 border-dashed border-gray-800">
+                    <div class="mb-4 flex justify-center text-gray-600">
+                        <svg class="w-16 h-16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg>
+                    </div>
+                    <p class="text-gray-500 text-xl font-medium mb-4">Your quote library is empty.</p>
+                    <a href="/quotes" class="bg-blue-600 hover:bg-blue-500 text-white font-bold py-2 px-6 rounded-lg transition-all shadow-lg shadow-blue-500/20">Start Exploring</a>
+                </div>
+            <% } %>
+        </div>
+    </main>
+
+    <script>
+        // Alert handling
+        const urlParams = new URLSearchParams(window.location.search);
+        const statusDiv = document.getElementById('status');
+        
+        function createAlert(msg, isError) {
+            const bgColor = isError ? 'bg-red-900/20 border-red-500 text-red-400' : 'bg-green-900/20 border-green-500 text-green-400';
+            return `<div class="${bgColor} border px-4 py-3 rounded-xl relative mb-4 transition-opacity duration-500" role="alert">
+                <span class="block sm:inline font-bold">${msg}</span>
+            </div>`;
+        }
+
+        if (urlParams.get('removed') === 'true') {
+            statusDiv.innerHTML = createAlert('Quote successfully removed from your collection.', false);
+        } else if (urlParams.get('removed') === 'false') {
+            statusDiv.innerHTML = createAlert('Failed to remove the quote. Please try again.', true);
+        } else if (urlParams.get('download') === 'true') {
+            statusDiv.innerHTML = createAlert('New quote added to your library!', false);
+        }
+
+        setTimeout(() => { if(statusDiv.firstChild) statusDiv.firstChild.style.opacity = '0'; }, 3000);
+
+        // Share Functionality using Web Share API
+        async function shareQuote(text, author) {
+            const shareData = {
+                title: 'Inspirational Quote',
+                text: `"${text}" - ${author}`,
+                url: window.location.origin
+            };
+
+            try {
+                if (navigator.share) {
+                    await navigator.share(shareData);
+                } else {
+                    await navigator.clipboard.writeText(`"${text}" - ${author}`);
+                    alert('Quote copied to clipboard!');
+                }
+            } catch (err) {
+                console.error('Error sharing:', err);
+            }
+        }
+    </script>
+</body>
+</html>

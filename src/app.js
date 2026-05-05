@@ -1,0 +1,28 @@
+const express = require("express");
+const app = express();
+require("dotenv").config();
+const cookieParser = require("cookie-parser");
+const path = require("path");
+const authRoutes = require("./routes/auth.routes");
+const secureRoutes = require("./routes/secure.routes");
+const quoteRoutes = require("./routes/quotes.routes");
+const quoteModel = require("./db/models/quote.model");
+const userModel = require("./db/models/user.model");
+const downloadModel = require("./db/models/dowload.model");
+const connect = require("./db/db");
+connect();
+app.use(express.json());
+app.use(cookieParser());
+app.use(express.urlencoded({ extended: true }));
+app.set("view engine", "ejs");
+app.use(express.static(path.join(__dirname, "../public")));
+app.use("/auth", authRoutes);
+app.use("/secure", secureRoutes);
+app.use("/quotes", quoteRoutes);
+app.get("/",async (req, res) => {
+  const totalQuotes = await quoteModel.countDocuments();
+  const totalUsers = await userModel.countDocuments();
+  const totalDownloads = await downloadModel.countDocuments();
+  res.render("index",{totalQuotes,totalUsers,totalDownloads});
+});
+module.exports = app;
